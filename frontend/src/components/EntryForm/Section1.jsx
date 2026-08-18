@@ -1,6 +1,6 @@
 import PillGroup from '../Common/PillGroup.jsx';
 
-const SESSIONS = ['Asian range', 'London open', 'New York open', 'New York AM', 'London close', 'Other'];
+const SESSIONS = ['Asian range', 'London', 'Pre New York','New York open', 'New York AM', 'New York Lunch', 'New York Pm'];
 const BIAS_OPTIONS = [
   { value: 'Bullish', label: 'Bullish' },
   { value: 'Bearish', label: 'Bearish' },
