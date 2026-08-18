@@ -1,0 +1,238 @@
+# ============================================
+# Node.js / JavaScript
+# ============================================
+
+# Node modules
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+*.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+.nuxt/
+.cache/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ============================================
+# MongoDB / Database
+# ============================================
+
+# MongoDB local data
+/data/
+/db/
+mongodb-data/
+*.dump
+*.bak
+*.sqlite
+*.sqlite3
+
+# Database backups
+backups/
+*.backup
+*.dump
+
+# ============================================
+# Docker
+# ============================================
+
+# Docker volumes
+docker-data/
+*.pid
+*.log
+
+# Docker compose override
+docker-compose.override.yml
+docker-compose.*.yml
+!docker-compose.yml
+
+# ============================================
+# Authentication & Security
+# ============================================
+
+# Secrets
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+*.jks
+
+# Credentials
+*.pwd
+*.secret
+secrets/
+private/
+keys/
+certificates/
+credentials/
+
+# ============================================
+# React / Frontend
+# ============================================
+
+# Build outputs
+build/
+dist/
+*.min.js
+*.min.css
+
+# Bundle analysis
+stats.html
+*.zip
+
+# ============================================
+# Coverage & Testing
+# ============================================
+
+# Coverage directories
+coverage/
+.nyc_output/
+*.lcov
+
+# Test reports
+test-results/
+junit.xml
+*.test.html
+
+# ============================================
+# Temporary files
+# ============================================
+
+# Temp folders
+tmp/
+temp/
+*.tmp
+*.temp
+
+# Cache
+.cache/
+.parcel-cache/
+.pnpm-store/
+.eslintcache
+*.tsbuildinfo
+
+# ============================================
+# IDE / Editor files
+# ============================================
+
+# VS Code
+.vscode/
+*.code-workspace
+.history/
+
+# IntelliJ IDEA / WebStorm
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+*.un~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+
+# ============================================
+# Misc
+# ============================================
+
+# Uploads
+uploads/
+*.zip
+*.tar.gz
+*.rar
+
+# System files
+*.pid
+*.seed
+*.pid.lock
+
+# Production files
+*.tgz
+*.tar
+
+# ============================================
+# Project specific
+# ============================================
+
+# Backend uploads
+backend/uploads/
+backend/temp/
+
+# Frontend static assets (except public)
+frontend/dist/
+frontend/build/
+
+# Environment configs (keep .env.example)
+!.env.example
+!.env.test
+!.env.production
+
+# User data
+user-data/
+profile-photos/
+
+# SSL certificates
+*.cert
+*.key
+*.pem
+
+# ============================================
+# Keep examples
+# ============================================
+
+# Keep .env.example
+!.env.example
+!*.example
+!*.sample
