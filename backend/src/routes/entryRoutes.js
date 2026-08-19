@@ -16,6 +16,7 @@ router.post(
   '/',
   validate([
     ['date', isISODate, 'Valid date required'],
+    ['pair', isNonEmptyString, 'Trading pair required'],
     ['session', isOneOf(SESSIONS), 'Invalid session'],
     ['outcome', isOneOf(OUTCOMES), 'Invalid outcome']
   ]),

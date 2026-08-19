@@ -46,11 +46,12 @@ export async function getStats(userId) {
   const decided = (summary?.wins || 0) + (summary?.losses || 0);
   const winRate = decided > 0 ? summary.wins / decided : null;
 
-  const [byDay, bySession, byHtfBias, byQuality] = await Promise.all([
+  const [byDay, bySession, byHtfBias, byQuality, byPair] = await Promise.all([
     winRateBy(uid, '$dayOfWeek'),
     winRateBy(uid, '$session'),
     winRateBy(uid, '$htfBias'),
-    winRateBy(uid, '$setupQuality')
+    winRateBy(uid, '$setupQuality'),
+    winRateBy(uid, '$pair')
   ]);
 
   return {
@@ -60,6 +61,6 @@ export async function getStats(userId) {
     winRate,
     avgR: summary?.avgR ?? null,
     totalNetProfit: summary?.totalNetProfit ?? null,
-    breakdown: { byDay, bySession, byHtfBias, byQuality }
+    breakdown: { byDay, bySession, byHtfBias, byQuality, byPair }
   };
 }

@@ -11,12 +11,13 @@ export const createEntry = asyncHandler(async (req, res) => {
 });
 
 export const listEntries = asyncHandler(async (req, res) => {
-  const { outcome, session, dayOfWeek, from, to, page = 1, limit = 50 } = req.query;
+  const { outcome, session, dayOfWeek, pair, from, to, page = 1, limit = 50 } = req.query;
 
   const filter = { user: req.user._id };
   if (outcome) filter.outcome = outcome;
   if (session) filter.session = session;
   if (dayOfWeek) filter.dayOfWeek = dayOfWeek;
+  if (pair) filter.pair = pair.toUpperCase();
   if (from || to) {
     filter.date = {};
     if (from) filter.date.$gte = new Date(from);
@@ -46,7 +47,7 @@ export const updateEntry = asyncHandler(async (req, res) => {
 
   // Merge nested objects rather than overwrite wholesale, so a PATCH with just
   // { execution: { exitPrice: 1.2345 } } doesn't wipe the rest of `execution`.
-  const patchable = ['date', 'session', 'htfBias', 'thesis', 'liquidity', 'entryZone', 'execution', 'outcome', 'emotion', 'setupQuality', 'notes', 'tags'];
+  const patchable = ['date', 'pair', 'session', 'htfBias', 'thesis', 'screenshots', 'liquidity', 'entryZone', 'execution', 'outcome', 'emotion', 'setupQuality', 'notes', 'tags'];
   for (const key of patchable) {
     if (!(key in req.body)) continue;
     const incoming = req.body[key];

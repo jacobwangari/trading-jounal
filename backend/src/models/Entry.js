@@ -27,9 +27,26 @@ const entrySchema = new mongoose.Schema({
   // ---------- Context ----------
   date: { type: Date, required: true, index: true },
   dayOfWeek: { type: String, enum: DAYS_OF_WEEK }, // derived, see pre-validate hook
+  pair: { type: String, trim: true, uppercase: true, maxlength: 20, required: true, index: true },
   session: { type: String, enum: SESSIONS, required: true },
   htfBias: { type: String, enum: ['Bullish', 'Bearish', 'Neutral', null], default: null },
   thesis: { type: String, trim: true, maxlength: 1000 },
+
+  // ---------- Screenshots ----------
+  // Multiple chart screenshots per entry, each tagged with the timeframe it
+  // was taken on (e.g. HTF context on 4H, entry confirmation on 1m).
+  screenshots: {
+    type: [{
+      timeframe: {
+        type: String,
+        required: true,
+        enum: ['1m', '5m', '15m', '1H', '4H', 'Daily', 'Weekly', 'Other']
+      },
+      url: { type: String, required: true },
+      caption: { type: String, trim: true, maxlength: 200, default: '' }
+    }],
+    default: []
+  },
 
   // ---------- Liquidity / Judas Swing ----------
   liquidity: {
@@ -112,5 +129,6 @@ entrySchema.index({ user: 1, session: 1, outcome: 1 });
 entrySchema.index({ user: 1, dayOfWeek: 1, outcome: 1 });
 entrySchema.index({ user: 1, 'execution.direction': 1, outcome: 1 });
 entrySchema.index({ user: 1, setupQuality: 1, outcome: 1 });
+entrySchema.index({ user: 1, pair: 1, outcome: 1 });
 
 export const Entry = mongoose.model('Entry', entrySchema);
