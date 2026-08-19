@@ -14,6 +14,7 @@ export default function StatsDashboard({ stats, fetchStats }) {
   return (
     <div>
       <PerformanceMetrics stats={stats} />
+      <WinRateChart title="Win rate by trading pair" groups={stats.breakdown.byPair} />
       <WinRateChart title="Win rate by day of week" groups={stats.breakdown.byDay} />
       <WinRateChart title="Win rate by session" groups={stats.breakdown.bySession} />
       <WinRateChart title="Win rate by HTF bias" groups={stats.breakdown.byHtfBias} />

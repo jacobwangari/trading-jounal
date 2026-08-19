@@ -1,6 +1,6 @@
 import PillGroup from '../Common/PillGroup.jsx';
 
-const SESSIONS = ['Asian range', 'London', 'Pre New York','New York open', 'New York AM', 'New York Lunch', 'New York Pm'];
+const SESSIONS = ['Asian range', 'London open', 'New York open', 'New York AM', 'London close', 'Other'];
 const BIAS_OPTIONS = [
   { value: 'Bullish', label: 'Bullish' },
   { value: 'Bearish', label: 'Bearish' },
@@ -25,6 +25,26 @@ export default function Section1({ form, setField, dayOfWeek }) {
         <div className="field">
           <label>Day of week</label>
           <input type="text" value={dayOfWeek} disabled placeholder="—" />
+        </div>
+        <div className="field">
+          <label htmlFor="pair">Trading pair</label>
+          <input
+            id="pair"
+            type="text"
+            list="pair-suggestions"
+            value={form.pair}
+            onChange={(e) => setField('pair', e.target.value.toUpperCase())}
+            placeholder="e.g. US100, EUR/USD"
+            required
+          />
+          <datalist id="pair-suggestions">
+            <option value="US100" />
+            <option value="US30" />
+            <option value="SPX500" />
+            <option value="EUR/USD" />
+            <option value="GBP/USD" />
+            <option value="XAU/USD" />
+          </datalist>
         </div>
         <div className="field">
           <label htmlFor="session">Session / killzone</label>

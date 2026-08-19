@@ -1,15 +1,17 @@
 import { useState } from 'react';
+import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Layout/Navbar.jsx';
 import Sidebar from './components/Layout/Sidebar.jsx';
 import AuthScreen from './components/Layout/AuthScreen.jsx';
 import EntryForm from './components/EntryForm/EntryForm.jsx';
 import LogView from './components/Log/LogView.jsx';
 import StatsDashboard from './components/Stats/StatsDashboard.jsx';
+import EntryDetail from './pages/EntryDetail.jsx';
 import LoadingSpinner from './components/Common/LoadingSpinner.jsx';
 import { useAuth } from './hooks/useAuth.js';
 import { useEntries } from './hooks/useEntries.js';
 
-function JournalApp() {
+function JournalHome() {
   const [tab, setTab] = useState('entry');
   const { entries, stats, loading, fetchEntries, fetchStats, createEntry, deleteEntry } = useEntries();
 
@@ -37,5 +39,12 @@ export default function App() {
   const { user, loading } = useAuth();
 
   if (loading) return <LoadingSpinner label="Loading…" />;
-  return user ? <JournalApp /> : <AuthScreen />;
+  if (!user) return <AuthScreen />;
+
+  return (
+    <Routes>
+      <Route path="/" element={<JournalHome />} />
+      <Route path="/entries/:id" element={<EntryDetail />} />
+    </Routes>
+  );
 }

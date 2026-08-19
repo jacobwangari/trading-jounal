@@ -4,14 +4,17 @@ import Section2 from './Section2.jsx';
 import Section3 from './Section3.jsx';
 import Section4 from './Section4.jsx';
 import Section5 from './Section5.jsx';
+import ScreenshotUploader from './ScreenshotUploader.jsx';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 const emptyForm = () => ({
   date: new Date().toISOString().slice(0, 10),
+  pair: '',
   session: 'New York open',
   htfBias: null,
   thesis: '',
+  screenshots: [],
   levelSwept: null,
   sweepTime: '',
   judasSwingPresent: null,
@@ -41,9 +44,11 @@ function toPayload(form) {
   const num = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
   return {
     date: form.date,
+    pair: form.pair.trim().toUpperCase(),
     session: form.session,
     htfBias: form.htfBias,
     thesis: form.thesis,
+    screenshots: form.screenshots,
     liquidity: {
       levelSwept: form.levelSwept,
       sweepAt: form.sweepTime && form.date ? new Date(`${form.date}T${form.sweepTime}`).toISOString() : null,
@@ -91,6 +96,7 @@ export default function EntryForm({ onSaved }) {
     setError(null);
 
     if (!form.date) return setError('Date is required.');
+    if (!form.pair.trim()) return setError('Trading pair is required.');
     if (!form.outcome) return setError('Select an outcome — including "No trade" for a watched-but-skipped day.');
     if (form.outcome !== 'No Trade' && !form.direction) return setError('Direction is required for logged trades.');
 
@@ -111,6 +117,16 @@ export default function EntryForm({ onSaved }) {
       <Section2 form={form} setField={setField} />
       <Section3 form={form} setField={setField} />
       <Section4 form={form} setField={setField} />
+
+      <div className="section">
+        <div className="section-head">
+          <span className="section-num">06</span>
+          <span className="section-title">Screenshots</span>
+          <span className="section-sub">Chart captures across timeframes</span>
+        </div>
+        <ScreenshotUploader value={form.screenshots} onChange={(v) => setField('screenshots', v)} />
+      </div>
+
       <Section5 form={form} setField={setField} />
 
       {error && <p className="auth-error">{error}</p>}

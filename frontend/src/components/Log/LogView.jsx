@@ -4,10 +4,11 @@ import EntryCard from './EntryCard.jsx';
 import LoadingSpinner from '../Common/LoadingSpinner.jsx';
 
 export default function LogView({ entries, loading, fetchEntries, deleteEntry }) {
-  const [filters, setFilters] = useState({ outcome: '', session: '', dayOfWeek: '' });
+  const [filters, setFilters] = useState({ outcome: '', session: '', dayOfWeek: '', pair: '' });
 
   useEffect(() => {
-    fetchEntries(filters);
+    const handle = setTimeout(() => fetchEntries(filters), 300);
+    return () => clearTimeout(handle);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
 

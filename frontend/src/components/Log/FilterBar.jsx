@@ -7,6 +7,13 @@ export default function FilterBar({ filters, onChange }) {
 
   return (
     <div className="filters" style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
+      <input
+        type="text"
+        value={filters.pair}
+        onChange={set('pair')}
+        placeholder="Filter by pair (e.g. US100)"
+        style={{ width: 'auto', minWidth: 160 }}
+      />
       <select value={filters.outcome} onChange={set('outcome')} style={{ width: 'auto', minWidth: 140 }}>
         <option value="">All outcomes</option>
         {OUTCOMES.map((o) => <option key={o}>{o}</option>)}
