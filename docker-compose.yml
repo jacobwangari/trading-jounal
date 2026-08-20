@@ -17,8 +17,8 @@ services:
     environment:
       NODE_ENV: production
       PORT: 5000
-      MONGO_URI: mongodb+srv://mwasjac_db_user:e4XgFsaorQH0k5N1@profileprojects.ph18zwg.mongodb.net/trading_journal?retryWrites=true&w=majority&appName=ProfileProjects
-      JWT_SECRET: cd394a58a44e014797f62c815d9dbd84290b2d415d5a7376f950f16a724ac3faa35f3b8250114a403e1e7b1570ee7c6cbf63955ccec371ac67295d0dc60645bf
+      MONGO_URI: mongodb://mongo:27017/trading-journal
+      JWT_SECRET: ${JWT_SECRET:-change-this-to-a-long-random-string}
       JWT_EXPIRES_IN: 7d
       CLIENT_ORIGIN: http://localhost:5173
     ports:

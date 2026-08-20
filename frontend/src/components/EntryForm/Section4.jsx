@@ -22,6 +22,24 @@ export default function Section4({ form, setField }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rMultiple]);
 
+  const risk = useMemo(() => {
+    const e = parseFloat(form.entryPrice), s = parseFloat(form.stopPrice);
+    if (Number.isNaN(e) || Number.isNaN(s)) return null;
+    const r = Math.abs(e - s);
+    return r === 0 ? null : r;
+  }, [form.entryPrice, form.stopPrice]);
+
+  const toR = (priceStr) => {
+    const e = parseFloat(form.entryPrice), p = parseFloat(priceStr);
+    if (!form.direction || risk === null || Number.isNaN(e) || Number.isNaN(p)) return null;
+    const move = form.direction === 'Long' ? p - e : e - p;
+    return move / risk;
+  };
+  const mfe = useMemo(() => toR(form.bestPrice), [form.direction, form.entryPrice, form.stopPrice, form.bestPrice]);
+  const mae = useMemo(() => toR(form.worstPrice), [form.direction, form.entryPrice, form.stopPrice, form.worstPrice]);
+
+  const fmtR = (v) => (v === null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(2) + 'R');
+
   return (
     <div className="section">
       <div className="section-head">
@@ -54,16 +72,27 @@ export default function Section4({ form, setField }) {
           <input id="positionSize" type="number" step="any" min="0" value={form.positionSize} onChange={(e) => setField('positionSize', e.target.value)} placeholder="units / lots" />
         </div>
         <div className="field">
-          <label htmlFor="mfe">MFE (in R)</label>
-          <input id="mfe" type="number" step="any" value={form.mfe} onChange={(e) => setField('mfe', e.target.value)} placeholder="e.g. 2.1" />
-        </div>
-        <div className="field">
-          <label htmlFor="mae">MAE (in R)</label>
-          <input id="mae" type="number" step="any" value={form.mae} onChange={(e) => setField('mae', e.target.value)} placeholder="e.g. -0.4" />
-        </div>
-        <div className="field">
           <label>Calculated R</label>
-          <input type="text" disabled value={rMultiple === null ? '—' : (rMultiple >= 0 ? '+' : '') + rMultiple.toFixed(2) + 'R'} />
+          <input type="text" disabled value={fmtR(rMultiple)} />
+        </div>
+      </div>
+
+      <div className="row">
+        <div className="field">
+          <label htmlFor="bestPrice">Best price reached</label>
+          <input id="bestPrice" type="number" step="any" value={form.bestPrice} onChange={(e) => setField('bestPrice', e.target.value)} placeholder="Highest (long) / lowest (short) print while open" />
+        </div>
+        <div className="field">
+          <label>MFE (calculated)</label>
+          <input type="text" disabled value={fmtR(mfe)} />
+        </div>
+        <div className="field">
+          <label htmlFor="worstPrice">Worst price reached</label>
+          <input id="worstPrice" type="number" step="any" value={form.worstPrice} onChange={(e) => setField('worstPrice', e.target.value)} placeholder="Lowest (long) / highest (short) print while open" />
+        </div>
+        <div className="field">
+          <label>MAE (calculated)</label>
+          <input type="text" disabled value={fmtR(mae)} />
         </div>
       </div>
 

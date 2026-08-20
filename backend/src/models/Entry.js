@@ -75,8 +75,10 @@ const entrySchema = new mongoose.Schema({
     riskAmount: { type: Number, default: null },   // computed
     rewardAmount: { type: Number, default: null },  // computed
     netProfit: { type: Number, default: null },     // computed
-    mfe: { type: Number, default: null },            // in R
-    mae: { type: Number, default: null },            // in R
+    bestPrice: { type: Number, default: null },      // highest (long) / lowest (short) price reached while open
+    worstPrice: { type: Number, default: null },     // lowest (long) / highest (short) price reached while open
+    mfe: { type: Number, default: null },            // computed, in R
+    mae: { type: Number, default: null },            // computed, in R
     rMultiple: { type: Number, default: null },      // computed
     deviation: { type: String, trim: true, maxlength: 300 }
   },
@@ -100,7 +102,7 @@ entrySchema.pre('validate', function (next) {
 // ---------- Derived: R multiple, risk/reward amounts (never trust client for these) ----------
 entrySchema.pre('validate', function (next) {
   const exec = this.execution || {};
-  const { direction, entryPrice, stopPrice, exitPrice, positionSize } = exec;
+  const { direction, entryPrice, stopPrice, exitPrice, positionSize, bestPrice, worstPrice } = exec;
 
   if (direction && [entryPrice, stopPrice, exitPrice].every((v) => typeof v === 'number')) {
     const risk = Math.abs(entryPrice - stopPrice);
@@ -111,6 +113,18 @@ entrySchema.pre('validate', function (next) {
       this.execution.riskAmount = +(risk * size).toFixed(2);
       this.execution.rewardAmount = +(reward * size).toFixed(2);
       this.execution.netProfit = this.execution.rewardAmount;
+
+      // MFE/MAE: how far price ran in your favor / against you, in units of
+      // the same risk (1R = |entry - stop|) used for rMultiple — computed
+      // from bestPrice/worstPrice rather than trusted as a typed-in R value.
+      if (typeof bestPrice === 'number') {
+        const favorableMove = direction === 'Long' ? bestPrice - entryPrice : entryPrice - bestPrice;
+        this.execution.mfe = +(favorableMove / risk).toFixed(3);
+      }
+      if (typeof worstPrice === 'number') {
+        const adverseMove = direction === 'Long' ? worstPrice - entryPrice : entryPrice - worstPrice;
+        this.execution.mae = +(adverseMove / risk).toFixed(3);
+      }
     }
   }
   next();
