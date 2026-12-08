@@ -1,18 +1,19 @@
 import PillGroup from '../Common/PillGroup.jsx';
+import ToggleChip from '../Common/ToggleChip.jsx';
+import { SESSIONS } from '../../constants.js';
 
-const SESSIONS = ['Asian range', 'London open', 'New York open', 'New York AM', 'London close', 'Other'];
 const BIAS_OPTIONS = [
   { value: 'Bullish', label: 'Bullish' },
   { value: 'Bearish', label: 'Bearish' },
   { value: 'Neutral', label: 'Neutral' }
 ];
 
-// Section 1 — Context. Recorded before the session starts.
-export default function Section1({ form, setField, dayOfWeek }) {
+// Context: what kind of day is it, and what did you expect before the open?
+export default function Section1({ num, form, setField, dayOfWeek }) {
   return (
     <div className="section">
       <div className="section-head">
-        <span className="section-num">01</span>
+        <span className="section-num">{num}</span>
         <span className="section-title">Context</span>
         <span className="section-sub">Recorded before the session</span>
       </div>
@@ -34,16 +35,15 @@ export default function Section1({ form, setField, dayOfWeek }) {
             list="pair-suggestions"
             value={form.pair}
             onChange={(e) => setField('pair', e.target.value.toUpperCase())}
-            placeholder="e.g. US100, EUR/USD"
+            placeholder="e.g. USOIL"
             required
           />
           <datalist id="pair-suggestions">
+            <option value="USOIL" />
             <option value="US100" />
             <option value="US30" />
-            <option value="SPX500" />
-            <option value="EUR/USD" />
-            <option value="GBP/USD" />
             <option value="XAU/USD" />
+            <option value="EUR/USD" />
           </datalist>
         </div>
         <div className="field">
@@ -55,7 +55,7 @@ export default function Section1({ form, setField, dayOfWeek }) {
       </div>
 
       <div className="field">
-        <label>Higher-timeframe bias</label>
+        <label>Daily bias (your narrative)</label>
         <PillGroup options={BIAS_OPTIONS} value={form.htfBias} onChange={(v) => setField('htfBias', v)} />
       </div>
 
@@ -65,9 +65,24 @@ export default function Section1({ form, setField, dayOfWeek }) {
           id="thesis"
           value={form.thesis}
           onChange={(e) => setField('thesis', e.target.value)}
-          placeholder="e.g. If PDH sweeps, expect reversal toward London range low."
+          placeholder="e.g. Price took PDL overnight; expect a bullish 9:30 gap toward LON H."
         />
       </div>
+
+      <div className="field">
+        <label>Day flags</label>
+        <div className="pill-group">
+          <ToggleChip label="EIA report day" value={form.eiaDay} onChange={(v) => setField('eiaDay', v)} />
+          <ToggleChip label="High-impact news" value={form.newsDay} onChange={(v) => setField('newsDay', v)} />
+          <ToggleChip label="Low liquidity / holiday" value={form.lowLiquidity} onChange={(v) => setField('lowLiquidity', v)} />
+        </div>
+      </div>
+      {(form.newsDay || form.eiaDay) && (
+        <div className="field">
+          <label htmlFor="newsNote">News note</label>
+          <input id="newsNote" type="text" value={form.newsNote} onChange={(e) => setField('newsNote', e.target.value)} placeholder="Which release, what time (NY)?" />
+        </div>
+      )}
     </div>
   );
 }

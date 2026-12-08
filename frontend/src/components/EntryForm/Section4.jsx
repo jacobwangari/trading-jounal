@@ -1,50 +1,31 @@
-import { useEffect, useMemo } from 'react';
 import PillGroup from '../Common/PillGroup.jsx';
+import { STOP_TYPES } from '../../constants.js';
+import { fmt, fmtR } from '../../utils/derive.js';
 
 const DIRECTIONS = [{ value: 'Long', label: 'Long' }, { value: 'Short', label: 'Short' }];
 
-// Section 4 — Execution. Computes R live in the UI for feedback, but the
-// server recomputes it authoritatively on save — this display value is
-// never sent as-is to be trusted; the backend derives its own from raw prices.
-export default function Section4({ form, setField }) {
-  const rMultiple = useMemo(() => {
-    const { direction, entryPrice, stopPrice, exitPrice } = form;
-    const e = parseFloat(entryPrice), s = parseFloat(stopPrice), x = parseFloat(exitPrice);
-    if (!direction || [e, s, x].some((v) => Number.isNaN(v))) return null;
-    const risk = Math.abs(e - s);
-    if (risk === 0) return null;
-    const reward = direction === 'Long' ? x - e : e - x;
-    return reward / risk;
-  }, [form.direction, form.entryPrice, form.stopPrice, form.exitPrice]);
+function gapPosition(d) {
+  if (d.entryPositionPct === null) return '—';
+  if (!d.entryInsideGap) return `${fmt(d.entryPositionPct, 0)}% - OUTSIDE the gap`;
+  return `${fmt(d.entryPositionPct, 0)}% from bottom (Q${d.entryQuadrant})`;
+}
 
-  useEffect(() => {
-    setField('rMultipleDisplay', rMultiple);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rMultiple]);
-
-  const risk = useMemo(() => {
-    const e = parseFloat(form.entryPrice), s = parseFloat(form.stopPrice);
-    if (Number.isNaN(e) || Number.isNaN(s)) return null;
-    const r = Math.abs(e - s);
-    return r === 0 ? null : r;
-  }, [form.entryPrice, form.stopPrice]);
-
-  const toR = (priceStr) => {
-    const e = parseFloat(form.entryPrice), p = parseFloat(priceStr);
-    if (!form.direction || risk === null || Number.isNaN(e) || Number.isNaN(p)) return null;
-    const move = form.direction === 'Long' ? p - e : e - p;
-    return move / risk;
-  };
-  const mfe = useMemo(() => toR(form.bestPrice), [form.direction, form.entryPrice, form.stopPrice, form.bestPrice]);
-  const mae = useMemo(() => toR(form.worstPrice), [form.direction, form.entryPrice, form.stopPrice, form.worstPrice]);
-
-  const fmtR = (v) => (v === null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(2) + 'R');
+// Execution. Every "calculated" box is a live preview; the server recomputes
+// them from the raw prices when you save and never trusts these values.
+export default function Section4({ num, form, setField, derived }) {
+  const text = (id, label, props = {}) => (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} value={form[id]} onChange={(e) => setField(id, e.target.value)} {...props} />
+    </div>
+  );
 
   return (
     <div className="section">
       <div className="section-head">
-        <span className="section-num">04</span>
+        <span className="section-num">{num}</span>
         <span className="section-title">Execution</span>
+        <span className="section-sub">Times are New York time</span>
       </div>
 
       <div className="row">
@@ -52,47 +33,48 @@ export default function Section4({ form, setField }) {
           <label>Direction</label>
           <PillGroup options={DIRECTIONS} value={form.direction} onChange={(v) => setField('direction', v)} />
         </div>
+        {text('entryTime', 'Entry time', { type: 'time' })}
+        {text('exitTime', 'Exit time', { type: 'time' })}
+      </div>
+
+      <div className="row">
+        {text('entryPrice', 'Entry price', { type: 'number', step: 'any' })}
+        {text('stopPrice', 'Stop price', { type: 'number', step: 'any' })}
+        {text('exitPrice', 'Exit price', { type: 'number', step: 'any' })}
         <div className="field">
-          <label htmlFor="entryPrice">Entry price</label>
-          <input id="entryPrice" type="number" step="any" value={form.entryPrice} onChange={(e) => setField('entryPrice', e.target.value)} />
-        </div>
-        <div className="field">
-          <label htmlFor="stopPrice">Stop price</label>
-          <input id="stopPrice" type="number" step="any" value={form.stopPrice} onChange={(e) => setField('stopPrice', e.target.value)} />
-        </div>
-        <div className="field">
-          <label htmlFor="exitPrice">Exit price</label>
-          <input id="exitPrice" type="number" step="any" value={form.exitPrice} onChange={(e) => setField('exitPrice', e.target.value)} />
+          <label htmlFor="stopType">Stop placed</label>
+          <select id="stopType" value={form.stopType || ''} onChange={(e) => setField('stopType', e.target.value || null)}>
+            <option value="">—</option>
+            {STOP_TYPES.map((s) => <option key={s}>{s}</option>)}
+          </select>
         </div>
       </div>
 
       <div className="row">
-        <div className="field">
-          <label htmlFor="positionSize">Position size</label>
-          <input id="positionSize" type="number" step="any" min="0" value={form.positionSize} onChange={(e) => setField('positionSize', e.target.value)} placeholder="units / lots" />
-        </div>
-        <div className="field">
-          <label>Calculated R</label>
-          <input type="text" disabled value={fmtR(rMultiple)} />
-        </div>
+        {text('positionSize', 'Lot size', { type: 'number', step: 'any', min: '0' })}
+        {text('spread', 'Spread at entry', { type: 'number', step: 'any' })}
+        {text('commission', 'Commission', { type: 'number', step: 'any' })}
+        {text('pnlKsh', 'Actual P&L (KSh)', { type: 'number', step: 'any', placeholder: 'from the broker' })}
       </div>
 
       <div className="row">
+        {text('bestPrice', 'Best price reached', { type: 'number', step: 'any', placeholder: 'highest (long) / lowest (short) while open' })}
+        {text('worstPrice', 'Worst price reached', { type: 'number', step: 'any', placeholder: 'lowest (long) / highest (short) while open' })}
+      </div>
+
+      <div className="row">
+        <div className="field"><label>R multiple (calc.)</label><input type="text" disabled value={fmtR(derived.rMultiple)} /></div>
+        <div className="field"><label>MFE (calc.)</label><input type="text" disabled value={fmtR(derived.mfe)} /></div>
+        <div className="field"><label>MAE (calc.)</label><input type="text" disabled value={fmtR(derived.mae)} /></div>
+        <div className="field"><label>Stop distance (calc.)</label><input type="text" disabled value={fmt(derived.stopDistance, 3)} /></div>
+      </div>
+
+      <div className="row">
+        <div className="field"><label>Entry position in the gap (calc.)</label><input type="text" disabled value={gapPosition(derived)} className={derived.entryInsideGap === false ? 'warn' : ''} /></div>
+        <div className="field"><label>Time in trade (calc.)</label><input type="text" disabled value={derived.holdMinutes === null ? '—' : `${derived.holdMinutes} min`} /></div>
         <div className="field">
-          <label htmlFor="bestPrice">Best price reached</label>
-          <input id="bestPrice" type="number" step="any" value={form.bestPrice} onChange={(e) => setField('bestPrice', e.target.value)} placeholder="Highest (long) / lowest (short) print while open" />
-        </div>
-        <div className="field">
-          <label>MFE (calculated)</label>
-          <input type="text" disabled value={fmtR(mfe)} />
-        </div>
-        <div className="field">
-          <label htmlFor="worstPrice">Worst price reached</label>
-          <input id="worstPrice" type="number" step="any" value={form.worstPrice} onChange={(e) => setField('worstPrice', e.target.value)} placeholder="Lowest (long) / highest (short) print while open" />
-        </div>
-        <div className="field">
-          <label>MAE (calculated)</label>
-          <input type="text" disabled value={fmtR(mae)} />
+          <label>Closed by 11:30 (calc.)</label>
+          <input type="text" disabled value={derived.closedBy1130 === null ? '—' : derived.closedBy1130 ? 'Yes' : 'No - after 11:30'} className={derived.closedBy1130 === false ? 'warn' : ''} />
         </div>
       </div>
 

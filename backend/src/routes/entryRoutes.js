@@ -9,6 +9,7 @@ const router = Router();
 router.use(protect); // every route below requires a logged-in user
 
 router.get('/stats', entryController.stats);
+router.get('/export.csv', entryController.exportCsv); // must stay above '/:id'
 
 router.get('/', entryController.listEntries);
 

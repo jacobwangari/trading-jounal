@@ -1,6 +1,7 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { Entry } from '../models/Entry.js';
 import { getStats } from '../utils/analytics.js';
+import { entriesToCsv } from '../utils/exportCsv.js';
 
 // All queries are scoped to req.user._id — a user can only ever
 // see or modify their own entries.
@@ -11,13 +12,15 @@ export const createEntry = asyncHandler(async (req, res) => {
 });
 
 export const listEntries = asyncHandler(async (req, res) => {
-  const { outcome, session, dayOfWeek, pair, from, to, page = 1, limit = 50 } = req.query;
+  const { outcome, session, dayOfWeek, pair, window, kind, from, to, page = 1, limit = 50 } = req.query;
 
   const filter = { user: req.user._id };
   if (outcome) filter.outcome = outcome;
   if (session) filter.session = session;
   if (dayOfWeek) filter.dayOfWeek = dayOfWeek;
   if (pair) filter.pair = pair.toUpperCase();
+  if (window) filter['fpfvg.window'] = window;
+  if (kind) filter['trade.kind'] = kind;
   if (from || to) {
     filter.date = {};
     if (from) filter.date.$gte = new Date(from);
@@ -47,7 +50,11 @@ export const updateEntry = asyncHandler(async (req, res) => {
 
   // Merge nested objects rather than overwrite wholesale, so a PATCH with just
   // { execution: { exitPrice: 1.2345 } } doesn't wipe the rest of `execution`.
-  const patchable = ['date', 'pair', 'session', 'htfBias', 'thesis', 'screenshots', 'liquidity', 'entryZone', 'execution', 'outcome', 'emotion', 'setupQuality', 'notes', 'tags'];
+  const patchable = [
+    'date', 'pair', 'session', 'htfBias', 'thesis', 'screenshots',
+    'context', 'narrative', 'levels', 'fpfvg', 'liquidity', 'entryZone', 'trade', 'execution', 'target',
+    'exitReason', 'outcome', 'noTradeReason', 'emotion', 'setupQuality', 'rules', 'lesson', 'notes', 'tags'
+  ];
   for (const key of patchable) {
     if (!(key in req.body)) continue;
     const incoming = req.body[key];
@@ -72,4 +79,12 @@ export const deleteEntry = asyncHandler(async (req, res) => {
 export const stats = asyncHandler(async (req, res) => {
   const data = await getStats(req.user._id);
   res.json(data);
+});
+
+// Every recorded field, one row per entry, for analysis in Excel / Google Sheets.
+export const exportCsv = asyncHandler(async (req, res) => {
+  const entries = await Entry.find({ user: req.user._id }).sort({ date: 1, createdAt: 1 }).lean();
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="liquidity-log-export.csv"');
+  res.send(entriesToCsv(entries));
 });

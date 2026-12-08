@@ -4,9 +4,10 @@ import EntryCard from './EntryCard.jsx';
 import LoadingSpinner from '../Common/LoadingSpinner.jsx';
 
 export default function LogView({ entries, loading, fetchEntries, deleteEntry }) {
-  const [filters, setFilters] = useState({ outcome: '', session: '', dayOfWeek: '', pair: '' });
+  const [filters, setFilters] = useState({ outcome: '', session: '', dayOfWeek: '', pair: '', window: '', kind: '' });
 
   useEffect(() => {
+    // debounce so typing in the pair box isn't one request per keystroke
     const handle = setTimeout(() => fetchEntries(filters), 300);
     return () => clearTimeout(handle);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -19,7 +20,10 @@ export default function LogView({ entries, loading, fetchEntries, deleteEntry })
 
   return (
     <div>
-      <FilterBar filters={filters} onChange={setFilters} />
+      <div className="toolbar">
+        <FilterBar filters={filters} onChange={setFilters} />
+        <a className="btn-link" href="/api/entries/export.csv" download>Export CSV</a>
+      </div>
       {loading ? (
         <LoadingSpinner label="Loading entries…" />
       ) : entries.length === 0 ? (

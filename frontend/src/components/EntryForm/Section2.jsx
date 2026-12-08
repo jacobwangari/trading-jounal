@@ -1,20 +1,13 @@
 import PillGroup from '../Common/PillGroup.jsx';
+import TriState from '../Common/TriState.jsx';
+import { LEVELS_SWEPT } from '../../constants.js';
 
-const LEVELS = [
-  'Previous day high/low', 'Previous session high/low', 'London range high/low',
-  'Midnight / 8:30 open', 'ETH/RTH range', 'Equal highs/lows', 'Other'
-];
-const YES_NO = [{ value: 'Yes', label: 'Yes' }, { value: 'No', label: 'No' }];
-
-// Section 2 — Liquidity & Judas Swing.
-export default function Section2({ form, setField }) {
-  const setBool = (key) => (v) => setField(key, v === 'Yes' ? true : v === 'No' ? false : null);
-  const toYesNo = (v) => (v === true ? 'Yes' : v === false ? 'No' : null);
-
+// Liquidity & Judas Swing.
+export default function Section2({ num, form, setField }) {
   return (
     <div className="section">
       <div className="section-head">
-        <span className="section-num">02</span>
+        <span className="section-num">{num}</span>
         <span className="section-title">Liquidity &amp; Judas Swing</span>
       </div>
 
@@ -23,11 +16,11 @@ export default function Section2({ form, setField }) {
           <label htmlFor="levelSwept">Level swept</label>
           <select id="levelSwept" value={form.levelSwept || ''} onChange={(e) => setField('levelSwept', e.target.value || null)}>
             <option value="">—</option>
-            {LEVELS.map((l) => <option key={l}>{l}</option>)}
+            {LEVELS_SWEPT.map((l) => <option key={l}>{l}</option>)}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="sweepTime">Sweep time</label>
+          <label htmlFor="sweepTime">Sweep time (NY)</label>
           <input id="sweepTime" type="time" value={form.sweepTime} onChange={(e) => setField('sweepTime', e.target.value)} />
         </div>
       </div>
@@ -35,15 +28,15 @@ export default function Section2({ form, setField }) {
       <div className="row">
         <div className="field">
           <label>Judas swing present</label>
-          <PillGroup options={YES_NO} value={toYesNo(form.judasSwingPresent)} onChange={setBool('judasSwingPresent')} />
+          <TriState value={form.judasSwingPresent} onChange={(v) => setField('judasSwingPresent', v)} />
         </div>
         <div className="field">
           <label>Displacement present</label>
-          <PillGroup options={YES_NO} value={toYesNo(form.displacementPresent)} onChange={setBool('displacementPresent')} />
+          <TriState value={form.displacementPresent} onChange={(v) => setField('displacementPresent', v)} />
         </div>
         <div className="field">
           <label>Structure break confirmed</label>
-          <PillGroup options={YES_NO} value={toYesNo(form.structureBreakConfirmed)} onChange={setBool('structureBreakConfirmed')} />
+          <TriState value={form.structureBreakConfirmed} onChange={(v) => setField('structureBreakConfirmed', v)} />
         </div>
       </div>
     </div>

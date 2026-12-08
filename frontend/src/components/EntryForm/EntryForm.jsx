@@ -1,82 +1,24 @@
 import { useMemo, useState } from 'react';
+import PillGroup from '../Common/PillGroup.jsx';
 import Section1 from './Section1.jsx';
+import SectionNarrative from './SectionNarrative.jsx';
+import SectionGap from './SectionGap.jsx';
 import Section2 from './Section2.jsx';
 import Section3 from './Section3.jsx';
+import SectionTrade from './SectionTrade.jsx';
 import Section4 from './Section4.jsx';
+import SectionTarget from './SectionTarget.jsx';
 import Section5 from './Section5.jsx';
 import ScreenshotUploader from './ScreenshotUploader.jsx';
+import { derive, toNum } from '../../utils/derive.js';
+import { emptyForm, toPayload } from './entryPayload.js';
 
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-const emptyForm = () => ({
-  date: new Date().toISOString().slice(0, 10),
-  pair: '',
-  session: 'New York open',
-  htfBias: null,
-  thesis: '',
-  screenshots: [],
-  levelSwept: null,
-  sweepTime: '',
-  judasSwingPresent: null,
-  displacementPresent: null,
-  structureBreakConfirmed: null,
-  zoneType: null,
-  midpointReaction: null,
-  trigger: '',
-  direction: null,
-  entryPrice: '',
-  stopPrice: '',
-  exitPrice: '',
-  positionSize: '',
-  bestPrice: '',
-  worstPrice: '',
-  deviation: '',
-  outcome: null,
-  emotion: null,
-  setupQuality: null,
-  notes: ''
-});
-
-// Maps the flat form state to the nested payload shape the API/model expect
-// (liquidity.*, entryZone.*, execution.*) — keeps the form components simple
-// while the backend schema stays organized by section.
-function toPayload(form) {
-  const num = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
-  return {
-    date: form.date,
-    pair: form.pair.trim().toUpperCase(),
-    session: form.session,
-    htfBias: form.htfBias,
-    thesis: form.thesis,
-    screenshots: form.screenshots,
-    liquidity: {
-      levelSwept: form.levelSwept,
-      sweepAt: form.sweepTime && form.date ? new Date(`${form.date}T${form.sweepTime}`).toISOString() : null,
-      judasSwingPresent: form.judasSwingPresent,
-      displacementPresent: form.displacementPresent,
-      structureBreakConfirmed: form.structureBreakConfirmed
-    },
-    entryZone: {
-      type: form.zoneType,
-      midpointReaction: form.midpointReaction,
-      trigger: form.trigger
-    },
-    execution: {
-      direction: form.direction,
-      entryPrice: num(form.entryPrice),
-      stopPrice: num(form.stopPrice),
-      exitPrice: num(form.exitPrice),
-      positionSize: num(form.positionSize),
-      bestPrice: num(form.bestPrice),
-      worstPrice: num(form.worstPrice),
-      deviation: form.deviation
-    },
-    outcome: form.outcome,
-    emotion: form.emotion,
-    setupQuality: form.setupQuality ? Number(form.setupQuality) : null,
-    notes: form.notes
-  };
-}
+const DAY_TYPES = [
+  { value: 'Trade', label: 'I took a trade' },
+  { value: 'No Trade', label: 'No-trade day' }
+];
 
 export default function EntryForm({ onSaved }) {
   const [form, setForm] = useState(emptyForm());
@@ -84,21 +26,35 @@ export default function EntryForm({ onSaved }) {
   const [error, setError] = useState(null);
 
   const setField = (key, value) => setForm((f) => ({ ...f, [key]: value }));
+  const derived = useMemo(() => derive(form), [form]);
+  const isNoTrade = form.dayType === 'No Trade';
 
   const dayOfWeek = useMemo(() => {
     if (!form.date) return '';
     // Parse as local noon to avoid UTC-boundary day-shift bugs on date-only strings.
-    return DAYS[new Date(`${form.date}T12:00:00`).getDay()];
+    return WEEKDAYS[new Date(`${form.date}T12:00:00`).getDay()];
   }, [form.date]);
+
+  function validate() {
+    if (!form.date) return 'Date is required.';
+    if (!form.pair.trim()) return 'Trading pair is required.';
+    const top = toNum(form.gapTop), bottom = toNum(form.gapBottom);
+    if (top !== null && bottom !== null && top <= bottom) return 'Gap top must be above gap bottom.';
+    if (isNoTrade) {
+      if (!form.noTradeReason) return 'Pick the reason you stayed out - this is the data that shows how often gaps never get retested.';
+      return null;
+    }
+    if (!form.outcome) return 'Select an outcome (Win / Loss / Breakeven).';
+    if (!form.direction) return 'Direction is required for a logged trade.';
+    if (form.tradeKind === 'IFVG' && !form.flipReason.trim()) return 'An IFVG trade needs the opposite-bias narrative written down (flip reason).';
+    return null;
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
-
-    if (!form.date) return setError('Date is required.');
-    if (!form.pair.trim()) return setError('Trading pair is required.');
-    if (!form.outcome) return setError('Select an outcome — including "No trade" for a watched-but-skipped day.');
-    if (form.outcome !== 'No Trade' && !form.direction) return setError('Direction is required for logged trades.');
+    const problem = validate();
+    if (problem) return setError(problem);
 
     setSaving(true);
     try {
@@ -111,23 +67,43 @@ export default function EntryForm({ onSaved }) {
     }
   }
 
+  let n = 0;
+  const next = () => String(++n).padStart(2, '0');
+
   return (
     <form onSubmit={handleSubmit}>
-      <Section1 form={form} setField={setField} dayOfWeek={dayOfWeek} />
-      <Section2 form={form} setField={setField} />
-      <Section3 form={form} setField={setField} />
-      <Section4 form={form} setField={setField} />
+      <div className="section" style={{ paddingBottom: 6 }}>
+        <label>What kind of entry is this?</label>
+        <PillGroup options={DAY_TYPES} value={form.dayType} onChange={(v) => setField('dayType', v || 'Trade')} />
+        <p className="hint" style={{ marginBottom: 8 }}>
+          Log no-trade days too: how often price never returns to the gap is part of your model&rsquo;s numbers.
+        </p>
+      </div>
+
+      <Section1 num={next()} form={form} setField={setField} dayOfWeek={dayOfWeek} />
+      <SectionNarrative num={next()} form={form} setField={setField} />
+      <SectionGap num={next()} form={form} setField={setField} derived={derived} />
+      <Section2 num={next()} form={form} setField={setField} />
+
+      {!isNoTrade && (
+        <>
+          <Section3 num={next()} form={form} setField={setField} />
+          <SectionTrade num={next()} form={form} setField={setField} />
+          <Section4 num={next()} form={form} setField={setField} derived={derived} />
+          <SectionTarget num={next()} form={form} setField={setField} derived={derived} />
+        </>
+      )}
 
       <div className="section">
         <div className="section-head">
-          <span className="section-num">06</span>
+          <span className="section-num">{next()}</span>
           <span className="section-title">Screenshots</span>
-          <span className="section-sub">Chart captures across timeframes</span>
+          <span className="section-sub">Setup, entry and exit, across timeframes</span>
         </div>
         <ScreenshotUploader value={form.screenshots} onChange={(v) => setField('screenshots', v)} />
       </div>
 
-      <Section5 form={form} setField={setField} />
+      <Section5 num={next()} form={form} setField={setField} isNoTrade={isNoTrade} />
 
       {error && <p className="auth-error">{error}</p>}
 

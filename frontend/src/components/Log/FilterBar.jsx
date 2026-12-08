@@ -1,31 +1,24 @@
-const OUTCOMES = ['Win', 'Loss', 'Breakeven', 'No Trade'];
-const SESSIONS = ['Asian range', 'London open', 'New York open', 'New York AM', 'London close', 'Other'];
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+import { OUTCOMES, SESSIONS, DAYS, FPFVG_WINDOWS, TRADE_KINDS } from '../../constants.js';
+
+const sel = { width: 'auto', minWidth: 130 };
 
 export default function FilterBar({ filters, onChange }) {
   const set = (key) => (e) => onChange({ ...filters, [key]: e.target.value });
+  const options = (placeholder, list, key) => (
+    <select value={filters[key]} onChange={set(key)} style={sel}>
+      <option value="">{placeholder}</option>
+      {list.map((o) => <option key={o}>{o}</option>)}
+    </select>
+  );
 
   return (
-    <div className="filters" style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
-      <input
-        type="text"
-        value={filters.pair}
-        onChange={set('pair')}
-        placeholder="Filter by pair (e.g. US100)"
-        style={{ width: 'auto', minWidth: 160 }}
-      />
-      <select value={filters.outcome} onChange={set('outcome')} style={{ width: 'auto', minWidth: 140 }}>
-        <option value="">All outcomes</option>
-        {OUTCOMES.map((o) => <option key={o}>{o}</option>)}
-      </select>
-      <select value={filters.session} onChange={set('session')} style={{ width: 'auto', minWidth: 140 }}>
-        <option value="">All sessions</option>
-        {SESSIONS.map((s) => <option key={s}>{s}</option>)}
-      </select>
-      <select value={filters.dayOfWeek} onChange={set('dayOfWeek')} style={{ width: 'auto', minWidth: 140 }}>
-        <option value="">All days</option>
-        {DAYS.map((d) => <option key={d}>{d}</option>)}
-      </select>
+    <div className="filters" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+      <input type="text" value={filters.pair} onChange={set('pair')} placeholder="Pair (e.g. USOIL)" style={{ width: 'auto', minWidth: 150 }} />
+      {options('All outcomes', OUTCOMES, 'outcome')}
+      {options('All windows', FPFVG_WINDOWS, 'window')}
+      {options('FPFVG + IFVG', TRADE_KINDS, 'kind')}
+      {options('All sessions', SESSIONS, 'session')}
+      {options('All days', DAYS, 'dayOfWeek')}
     </div>
   );
 }
